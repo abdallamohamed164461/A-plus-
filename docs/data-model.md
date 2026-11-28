@@ -1,8 +1,8 @@
 # A Plus (A+) – Relational Data Model Specification
 
-> **Target Audience:** FastAPI + SQL Server Backend Engineering Team  
-> **Database Engine:** Microsoft SQL Server 2019+  
-> **Naming Convention:** snake_case tables & columns, standard ISO datetime strings (UTC).
+> **Target Audience:** FastAPI + MySQL 8 Backend Engineering Team  
+> **Database Engine:** MySQL 8.0+ (InnoDB, `utf8mb4` / `utf8mb4_unicode_ci`)  
+> **Naming Convention:** snake_case tables & columns, `DATETIME(6)` UTC timestamps.
 
 This document outlines the relational database entities, fields, relationships, and constraints powering the A Plus LMS platform.
 

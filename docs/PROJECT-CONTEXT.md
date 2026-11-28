@@ -1,6 +1,6 @@
 # PROJECT CONTEXT
 
-> "A Plus" (A+) is a web LMS for a college Software Engineering course project. Plain HTML, CSS, vanilla JS (ES modules), no frameworks or build tools. Planned backend (NOT started): FastAPI + SQL Server. n8n comes LAST (real AI feedback, absence warnings, weekly summary, a reminder a day before deadlines). Pilot: about 40 students, 6 doctors, the dean.
+> "A Plus" (A+) is a web LMS for a college Software Engineering course project. Plain HTML, CSS, vanilla JS (ES modules), no frameworks or build tools. Planned backend: FastAPI + MySQL 8 (PyMySQL + Alembic). n8n comes LAST (real AI feedback, absence warnings, weekly summary, a reminder a day before deadlines). Pilot: about 40 students, 6 doctors, the dean.
 >
 > Roles: super_admin (the dean: reads and analyzes the whole college, creates departments and their admins, announcements, settings), department_admin (own department only: students, doctors, courses, enrollments, monitoring, messages), doctor, student. Accounts are created by admins; there is no self-registration.
 >
