@@ -1,0 +1,696 @@
+"""Department Admin domain FastAPI router matching docs/api-contract.md."""
+from datetime import datetime, timezone
+import secrets
+import uuid
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.clock import now
+from app.core.errors import api_error
+from app.core.security import hash_password
+from app.db.session import get_db
+from app.deps.auth import require_role
+from app.models.models import (
+    AttendanceRecord,
+    AttendanceSession,
+    Broadcast,
+    Course,
+    Department,
+    Enrollment,
+    Message,
+    PointsLedger,
+    Setting,
+    User,
+)
+
+router = APIRouter(prefix="/admin", tags=["department_admin"])
+
+
+class CreateStudentRequest(BaseModel):
+    full_name: str = Field(..., min_length=1, max_length=120)
+    email: str = Field(..., min_length=3, max_length=120)
+    university_id: str | None = Field(default=None, max_length=50)
+    academic_level: str | None = Field(default=None, max_length=20)
+
+
+class UpdateStudentRequest(BaseModel):
+    full_name: str | None = Field(default=None, min_length=1, max_length=120)
+    academic_level: str | None = Field(default=None, max_length=20)
+
+
+class CreateDoctorRequest(BaseModel):
+    full_name: str = Field(..., min_length=1, max_length=120)
+    email: str = Field(..., min_length=3, max_length=120)
+    university_id: str | None = Field(default=None, max_length=50)
+
+
+class UpdateDoctorRequest(BaseModel):
+    full_name: str | None = Field(default=None, min_length=1, max_length=120)
+
+
+class CreateCourseRequest(BaseModel):
+    code: str = Field(..., min_length=2, max_length=20)
+    title: str = Field(..., min_length=1, max_length=150)
+    doctor_id: str
+    credit_hours: int = Field(default=3, ge=1, le=12)
+    schedule: str | None = Field(default=None, max_length=100)
+    room: str | None = Field(default=None, max_length=50)
+    total_lectures: int = Field(default=12, ge=1, le=60)
+
+
+class UpdateCourseRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=150)
+    doctor_id: str | None = None
+    credit_hours: int | None = Field(default=None, ge=1, le=12)
+    schedule: str | None = None
+    room: str | None = None
+
+
+class EnrollStudentRequest(BaseModel):
+    student_id: str
+
+
+class SendAdminMessageRequest(BaseModel):
+    audience: str = Field(..., min_length=1)
+    subject: str = Field(..., min_length=1, max_length=200)
+    body: str = Field(..., min_length=1)
+
+
+def _utc_naive() -> datetime:
+    current = now()
+    if current.tzinfo is not None:
+        return current.astimezone(timezone.utc).replace(tzinfo=None)
+    return current
+
+
+def _iso(dt: datetime | None) -> str | None:
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ") if dt else None
+
+
+def _get_settings(db: Session) -> Setting:
+    setting = db.scalar(select(Setting))
+    if setting is None:
+        return Setting(
+            id="settings-1",
+            absence_warning_threshold=2,
+            rating_cooldown_days=7,
+            points_submission_on_time=50,
+            points_quiz_completion=30,
+            points_attendance_present=10,
+            updated_at=_utc_naive(),
+            updated_by=None,
+        )
+    return setting
+
+
+def _require_dept_user(db: Session, user_id: str, dept_id: str | None, expected_role: str) -> User:
+    target = db.get(User, user_id)
+    if target is None or target.role != expected_role:
+        raise api_error(404, f"{expected_role.capitalize()} not found.")
+    if target.department_id != dept_id:
+        raise api_error(403, "Forbidden: user belongs to another department.")
+    return target
+
+
+@router.get("/dashboard/summary")
+def get_dashboard_summary(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    students_count = (
+        db.scalar(
+            select(func.count(User.id)).where(
+                User.department_id == user.department_id, User.role == "student"
+            )
+        )
+        or 0
+    )
+    doctors_count = (
+        db.scalar(
+            select(func.count(User.id)).where(
+                User.department_id == user.department_id, User.role == "doctor"
+            )
+        )
+        or 0
+    )
+    courses_count = (
+        db.scalar(select(func.count(Course.id)).where(Course.department_id == user.department_id))
+        or 0
+    )
+    return {
+        "students_count": int(students_count),
+        "doctors_count": int(doctors_count),
+        "courses_count": int(courses_count),
+    }
+
+
+@router.get("/students")
+def get_students(
+    academic_level: str | None = Query(default=None),
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    stmt = select(User).where(User.department_id == user.department_id, User.role == "student")
+    if academic_level:
+        stmt = stmt.where(User.academic_level == academic_level)
+    students = db.scalars(stmt.order_by(User.full_name)).all()
+    return {
+        "items": [
+            {
+                "id": s.id,
+                "full_name": s.full_name,
+                "email": s.email,
+                "university_id": s.university_id,
+                "academic_level": s.academic_level,
+                "disabled": s.disabled,
+            }
+            for s in students
+        ]
+    }
+
+
+@router.post("/students", status_code=201)
+def create_student(
+    payload: CreateStudentRequest,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    temp_password = secrets.token_urlsafe(10)
+    student = User(
+        id=f"usr-{uuid.uuid4().hex[:12]}",
+        email=payload.email.strip().lower(),
+        password_hash=hash_password(temp_password),
+        full_name=payload.full_name.strip(),
+        role="student",
+        department_id=user.department_id,
+        university_id=payload.university_id,
+        academic_level=payload.academic_level,
+        disabled=False,
+        created_at=_utc_naive(),
+    )
+    db.add(student)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise api_error(409, "Email or university ID already exists.")
+    return {
+        "id": student.id,
+        "full_name": student.full_name,
+        "email": student.email,
+        "temporary_password": temp_password,
+    }
+
+
+@router.patch("/students/{student_id}")
+def update_student(
+    student_id: str,
+    payload: UpdateStudentRequest,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    student = _require_dept_user(db, student_id, user.department_id, "student")
+    if payload.full_name is not None:
+        student.full_name = payload.full_name.strip()
+    if payload.academic_level is not None:
+        student.academic_level = payload.academic_level
+    db.commit()
+    return {"id": student.id, "full_name": student.full_name, "academic_level": student.academic_level}
+
+
+@router.post("/students/{student_id}/deactivate")
+def deactivate_student(
+    student_id: str,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    student = _require_dept_user(db, student_id, user.department_id, "student")
+    student.disabled = True
+    db.commit()
+    return {"id": student.id, "disabled": True}
+
+
+@router.post("/students/{student_id}/reactivate")
+def reactivate_student(
+    student_id: str,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    student = _require_dept_user(db, student_id, user.department_id, "student")
+    student.disabled = False
+    db.commit()
+    return {"id": student.id, "disabled": False}
+
+
+@router.get("/doctors")
+def get_doctors(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    doctors = db.scalars(
+        select(User).where(User.department_id == user.department_id, User.role == "doctor")
+    ).all()
+    return {
+        "items": [
+            {
+                "id": d.id,
+                "full_name": d.full_name,
+                "email": d.email,
+                "university_id": d.university_id,
+                "disabled": d.disabled,
+            }
+            for d in doctors
+        ]
+    }
+
+
+@router.post("/doctors", status_code=201)
+def create_doctor(
+    payload: CreateDoctorRequest,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    temp_password = secrets.token_urlsafe(10)
+    doctor = User(
+        id=f"usr-{uuid.uuid4().hex[:12]}",
+        email=payload.email.strip().lower(),
+        password_hash=hash_password(temp_password),
+        full_name=payload.full_name.strip(),
+        role="doctor",
+        department_id=user.department_id,
+        university_id=payload.university_id,
+        disabled=False,
+        created_at=_utc_naive(),
+    )
+    db.add(doctor)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise api_error(409, "Email or university ID already exists.")
+    return {
+        "id": doctor.id,
+        "full_name": doctor.full_name,
+        "email": doctor.email,
+        "temporary_password": temp_password,
+    }
+
+
+@router.patch("/doctors/{doctor_id}")
+def update_doctor(
+    doctor_id: str,
+    payload: UpdateDoctorRequest,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    doctor = _require_dept_user(db, doctor_id, user.department_id, "doctor")
+    if payload.full_name is not None:
+        doctor.full_name = payload.full_name.strip()
+    db.commit()
+    return {"id": doctor.id, "full_name": doctor.full_name}
+
+
+@router.post("/doctors/{doctor_id}/deactivate")
+def deactivate_doctor(
+    doctor_id: str,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    doctor = _require_dept_user(db, doctor_id, user.department_id, "doctor")
+    doctor.disabled = True
+    db.commit()
+    return {"id": doctor.id, "disabled": True}
+
+
+@router.post("/doctors/{doctor_id}/reactivate")
+def reactivate_doctor(
+    doctor_id: str,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    doctor = _require_dept_user(db, doctor_id, user.department_id, "doctor")
+    doctor.disabled = False
+    db.commit()
+    return {"id": doctor.id, "disabled": False}
+
+
+@router.get("/courses")
+def get_courses(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    courses = db.scalars(select(Course).where(Course.department_id == user.department_id)).all()
+    return {
+        "items": [
+            {
+                "id": c.id,
+                "code": c.code,
+                "title": c.title,
+                "doctor_id": c.doctor_id,
+                "credit_hours": c.credit_hours,
+                "schedule": c.schedule,
+                "room": c.room,
+                "total_lectures": c.total_lectures,
+            }
+            for c in courses
+        ]
+    }
+
+
+@router.post("/courses", status_code=201)
+def create_course(
+    payload: CreateCourseRequest,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    _require_dept_user(db, payload.doctor_id, user.department_id, "doctor")
+    course = Course(
+        id=f"crs-{uuid.uuid4().hex[:12]}",
+        code=payload.code.strip().upper(),
+        title=payload.title.strip(),
+        department_id=user.department_id,
+        doctor_id=payload.doctor_id,
+        credit_hours=payload.credit_hours,
+        schedule=payload.schedule,
+        room=payload.room,
+        total_lectures=payload.total_lectures,
+    )
+    db.add(course)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise api_error(409, "Course code already exists.")
+    return {"id": course.id, "code": course.code, "title": course.title}
+
+
+@router.patch("/courses/{course_id}")
+def update_course(
+    course_id: str,
+    payload: UpdateCourseRequest,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    course = db.get(Course, course_id)
+    if course is None:
+        raise api_error(404, "Course not found.")
+    if course.department_id != user.department_id:
+        raise api_error(403, "Forbidden: course belongs to another department.")
+    if payload.doctor_id is not None:
+        _require_dept_user(db, payload.doctor_id, user.department_id, "doctor")
+        course.doctor_id = payload.doctor_id
+    if payload.title is not None:
+        course.title = payload.title.strip()
+    if payload.credit_hours is not None:
+        course.credit_hours = payload.credit_hours
+    if payload.schedule is not None:
+        course.schedule = payload.schedule
+    if payload.room is not None:
+        course.room = payload.room
+    db.commit()
+    return {"id": course.id, "code": course.code, "title": course.title}
+
+
+@router.post("/courses/{course_id}/enroll", status_code=201)
+def enroll_student(
+    course_id: str,
+    payload: EnrollStudentRequest,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    course = db.get(Course, course_id)
+    if course is None:
+        raise api_error(404, "Course not found.")
+    if course.department_id != user.department_id:
+        raise api_error(403, "Forbidden: course belongs to another department.")
+    _require_dept_user(db, payload.student_id, user.department_id, "student")
+
+    enrollment = Enrollment(
+        id=f"enr-{uuid.uuid4().hex[:12]}",
+        student_id=payload.student_id,
+        course_id=course_id,
+        enrolled_at=_utc_naive(),
+    )
+    db.add(enrollment)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise api_error(409, "Student is already enrolled in this course.")
+    return {"id": enrollment.id, "student_id": payload.student_id, "course_id": course_id}
+
+
+@router.delete("/courses/{course_id}/enroll/{student_id}")
+def unenroll_student(
+    course_id: str,
+    student_id: str,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    course = db.get(Course, course_id)
+    if course is None:
+        raise api_error(404, "Course not found.")
+    if course.department_id != user.department_id:
+        raise api_error(403, "Forbidden: course belongs to another department.")
+    enrollment = db.scalar(
+        select(Enrollment).where(
+            Enrollment.course_id == course_id,
+            Enrollment.student_id == student_id,
+        )
+    )
+    if enrollment is None:
+        raise api_error(404, "Enrollment not found.")
+    db.delete(enrollment)
+    db.commit()
+    return {"message": "Unenrolled."}
+
+
+@router.get("/attendance")
+def get_attendance(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    courses = db.scalars(select(Course).where(Course.department_id == user.department_id)).all()
+    items = []
+    for c in courses:
+        records = db.scalars(
+            select(AttendanceRecord)
+            .join(AttendanceSession, AttendanceRecord.session_id == AttendanceSession.id)
+            .where(AttendanceSession.course_id == c.id)
+        ).all()
+        total = len(records)
+        present = sum(1 for r in records if r.status == "present")
+        items.append(
+            {
+                "course_id": c.id,
+                "course_code": c.code,
+                "course_title": c.title,
+                "attendance_rate": round((present / total) * 100) if total else 100,
+            }
+        )
+    return {"courses": items}
+
+
+@router.get("/points")
+def get_points(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    month_key = _utc_naive().strftime("%Y-%m")
+    students = db.scalars(
+        select(User).where(User.department_id == user.department_id, User.role == "student")
+    ).all()
+    ranking = []
+    for s in students:
+        pts = (
+            db.scalar(
+                select(func.coalesce(func.sum(PointsLedger.points), 0)).where(
+                    PointsLedger.student_id == s.id,
+                    PointsLedger.month == month_key,
+                )
+            )
+            or 0
+        )
+        ranking.append({"student_id": s.id, "full_name": s.full_name, "points": int(pts)})
+    ranking.sort(key=lambda x: x["points"], reverse=True)
+    return {"month": month_key, "ranking": ranking}
+
+
+@router.get("/messages")
+def get_sent_messages(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    broadcasts = db.scalars(
+        select(Broadcast).where(Broadcast.sender_id == user.id).order_by(Broadcast.created_at.desc())
+    ).all()
+    return {
+        "items": [
+            {
+                "id": b.id,
+                "audience": b.audience,
+                "subject": b.subject,
+                "body": b.body,
+                "recipient_count": b.recipient_count,
+                "created_at": _iso(b.created_at),
+            }
+            for b in broadcasts
+        ]
+    }
+
+
+@router.post("/messages", status_code=201)
+def send_message(
+    payload: SendAdminMessageRequest,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    if payload.audience == "dean":
+        recipients = list(db.scalars(select(User).where(User.role == "super_admin")).all())
+    elif payload.audience == "students":
+        recipients = list(
+            db.scalars(
+                select(User).where(User.department_id == user.department_id, User.role == "student")
+            ).all()
+        )
+    elif payload.audience == "doctors":
+        recipients = list(
+            db.scalars(
+                select(User).where(User.department_id == user.department_id, User.role == "doctor")
+            ).all()
+        )
+    elif payload.audience == "both":
+        recipients = list(
+            db.scalars(
+                select(User).where(
+                    User.department_id == user.department_id,
+                    User.role.in_(["student", "doctor"]),
+                )
+            ).all()
+        )
+    else:
+        raise api_error(422, "Validation failed", {"audience": "Invalid audience."})
+
+    current_time = _utc_naive()
+    for r in recipients:
+        db.add(
+            Message(
+                id=f"msg-{uuid.uuid4().hex[:12]}",
+                sender_id=user.id,
+                sender_type="department_admin",
+                sender_name=user.full_name,
+                recipient_id=r.id,
+                course_id=None,
+                type="notice",
+                subject=payload.subject.strip(),
+                body=payload.body.strip(),
+                is_read=False,
+                created_at=current_time,
+            )
+        )
+    broadcast = Broadcast(
+        id=f"brd-{uuid.uuid4().hex[:12]}",
+        sender_id=user.id,
+        scope="department",
+        audience=payload.audience,
+        department_id=user.department_id,
+        subject=payload.subject.strip(),
+        body=payload.body.strip(),
+        recipient_count=len(recipients),
+        created_at=current_time,
+    )
+    db.add(broadcast)
+    db.commit()
+    return {"id": broadcast.id, "recipient_count": len(recipients)}
+
+
+@router.get("/settings")
+def get_settings(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    s = _get_settings(db)
+    return {
+        "absence_warning_threshold": s.absence_warning_threshold,
+        "rating_cooldown_days": s.rating_cooldown_days,
+        "points_submission_on_time": s.points_submission_on_time,
+        "points_quiz_completion": s.points_quiz_completion,
+        "points_attendance_present": s.points_attendance_present,
+    }
+
+
+@router.get("/inbox/unread-count")
+def get_unread_count(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    count = (
+        db.scalar(
+            select(func.count(Message.id)).where(
+                Message.recipient_id == user.id,
+                Message.is_read.is_(False),
+            )
+        )
+        or 0
+    )
+    return {"unread_count": int(count)}
+
+
+@router.get("/inbox")
+def get_inbox(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    msgs = db.scalars(
+        select(Message).where(Message.recipient_id == user.id).order_by(Message.created_at.desc())
+    ).all()
+    return {
+        "items": [
+            {
+                "id": m.id,
+                "sender_name": m.sender_name,
+                "sender_type": m.sender_type,
+                "type": m.type,
+                "subject": m.subject,
+                "body": m.body,
+                "is_read": m.is_read,
+                "created_at": _iso(m.created_at),
+            }
+            for m in msgs
+        ]
+    }
+
+
+@router.patch("/inbox/{message_id}/read")
+def mark_message_read(
+    message_id: str,
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    msg = db.get(Message, message_id)
+    if msg is None:
+        raise api_error(404, "Message not found.")
+    if msg.recipient_id != user.id:
+        raise api_error(403, "Forbidden: cannot read another user's message.")
+    msg.is_read = True
+    db.commit()
+    return {"id": msg.id, "is_read": True}
+
+
+@router.get("/profile")
+def get_profile(
+    user: User = Depends(require_role("department_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    dept = db.get(Department, user.department_id) if user.department_id else None
+    return {
+        "id": user.id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "role": user.role,
+        "university_id": user.university_id,
+        "department": dept.name if dept else None,
+    }

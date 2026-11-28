@@ -1,0 +1,1696 @@
+{
+  "version": 4,
+  "departments": [
+    {
+      "id": "dept-1",
+      "name": "Computer Science",
+      "code": "CS",
+      "college": "Faculty of Computing & Information Technology",
+      "created_at": "2026-09-01T00:00:00Z"
+    },
+    {
+      "id": "dept-2",
+      "name": "Information Systems",
+      "code": "IS",
+      "college": "Faculty of Computing & Information Technology",
+      "created_at": "2026-09-01T00:00:00Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-6",
+      "email": "doctor@aplus.edu",
+      "password": "Doctor123",
+      "full_name": "Ahmed Mansour",
+      "role": "doctor",
+      "department_id": "dept-1",
+      "department_name": "Computer Science",
+      "university_id": "DR2020001",
+      "disabled": false
+    },
+    {
+      "id": "usr-7",
+      "email": "doctor2@aplus.edu",
+      "password": "Doctor2!",
+      "full_name": "Sara Nabil",
+      "role": "doctor",
+      "department_id": "dept-1",
+      "department_name": "Computer Science",
+      "university_id": "DR2020002",
+      "disabled": false
+    },
+    {
+      "id": "usr-1",
+      "email": "student@aplus.edu",
+      "password": "Student123",
+      "full_name": "Karim Adel",
+      "role": "student",
+      "department_id": "dept-1",
+      "department_name": "Computer Science",
+      "university_id": "CS2023001",
+      "level": "3",
+      "disabled": false
+    },
+    {
+      "id": "usr-2",
+      "email": "student2@aplus.edu",
+      "password": "Student2!",
+      "full_name": "Nour Hassan",
+      "role": "student",
+      "department_id": "dept-1",
+      "department_name": "Computer Science",
+      "university_id": "CS2023002",
+      "level": "3",
+      "disabled": false
+    },
+    {
+      "id": "usr-3",
+      "email": "student3@aplus.edu",
+      "password": "Student3!",
+      "full_name": "Yara Ibrahim",
+      "role": "student",
+      "department_id": "dept-1",
+      "department_name": "Computer Science",
+      "university_id": "CS2023003",
+      "level": "3",
+      "disabled": false
+    },
+    {
+      "id": "usr-4",
+      "email": "student4@aplus.edu",
+      "password": "Student4!",
+      "full_name": "Omar Farouk",
+      "role": "student",
+      "department_id": "dept-1",
+      "department_name": "Computer Science",
+      "university_id": "CS2023004",
+      "level": "3",
+      "disabled": false
+    },
+    {
+      "id": "usr-5",
+      "email": "student5@aplus.edu",
+      "password": "Student5!",
+      "full_name": "Laila Mostafa",
+      "role": "student",
+      "department_id": "dept-1",
+      "department_name": "Computer Science",
+      "university_id": "CS2023005",
+      "level": "3",
+      "disabled": false
+    },
+    {
+      "id": "usr-8",
+      "email": "dept@aplus.edu",
+      "password": "Dept123",
+      "full_name": "Rania Hatem",
+      "role": "department_admin",
+      "department_id": "dept-1",
+      "department_name": "Computer Science",
+      "university_id": "ADM2010001",
+      "disabled": false
+    },
+    {
+      "id": "usr-9",
+      "email": "dean@aplus.edu",
+      "password": "Dean123",
+      "full_name": "Hassan Ali",
+      "role": "super_admin",
+      "department_id": null,
+      "department_name": "Faculty of Computing & IT",
+      "university_id": "DEAN2000001",
+      "disabled": false
+    },
+    {
+      "id": "usr-10",
+      "email": "disabled@aplus.edu",
+      "password": "Disabled123",
+      "full_name": "Disabled Student",
+      "role": "student",
+      "department_id": "dept-1",
+      "department_name": "Computer Science",
+      "university_id": "CS2023999",
+      "level": "3",
+      "disabled": true
+    },
+    {
+      "id": "usr-11",
+      "email": "dept2@aplus.edu",
+      "password": "Dept2!",
+      "full_name": "Dina Essam",
+      "role": "department_admin",
+      "department_id": "dept-2",
+      "department_name": "Information Systems",
+      "university_id": "ADM2010002",
+      "disabled": false
+    },
+    {
+      "id": "usr-12",
+      "email": "doctor3@aplus.edu",
+      "password": "Doctor3!",
+      "full_name": "Khaled Omar",
+      "role": "doctor",
+      "department_id": "dept-2",
+      "department_name": "Information Systems",
+      "university_id": "DR2020003",
+      "disabled": false
+    },
+    {
+      "id": "usr-13",
+      "email": "student6@aplus.edu",
+      "password": "Student6!",
+      "full_name": "Hana Youssef",
+      "role": "student",
+      "department_id": "dept-2",
+      "department_name": "Information Systems",
+      "university_id": "IS2023001",
+      "level": "2",
+      "disabled": false
+    },
+    {
+      "id": "usr-14",
+      "email": "student7@aplus.edu",
+      "password": "Student7!",
+      "full_name": "Fady Samy",
+      "role": "student",
+      "department_id": "dept-2",
+      "department_name": "Information Systems",
+      "university_id": "IS2023002",
+      "level": "2",
+      "disabled": false
+    }
+  ],
+  "courses": [
+    {
+      "id": "crs-a",
+      "code": "SE301",
+      "title": "Software Architecture & Design Patterns",
+      "department_id": "dept-1",
+      "doctor_id": "usr-6",
+      "credit_hours": 3,
+      "schedule": "Sun & Tue 10:00–11:30 AM",
+      "room": "Hall 3B",
+      "total_lectures": 12,
+      "color": "#2563eb",
+      "created_at": "2026-09-01T00:00:00Z"
+    },
+    {
+      "id": "crs-b",
+      "code": "SE304",
+      "title": "Operating Systems & Concurrency",
+      "department_id": "dept-1",
+      "doctor_id": "usr-6",
+      "credit_hours": 4,
+      "schedule": "Mon & Wed 12:00–1:45 PM",
+      "room": "Hall 1A",
+      "total_lectures": 14,
+      "color": "#16a34a",
+      "created_at": "2026-09-01T00:00:00Z"
+    },
+    {
+      "id": "crs-c",
+      "code": "SE302",
+      "title": "Web Engineering & RESTful Services",
+      "department_id": "dept-1",
+      "doctor_id": "usr-7",
+      "credit_hours": 3,
+      "schedule": "Tue & Thu 1:00–2:30 PM",
+      "room": "Lab 101",
+      "total_lectures": 12,
+      "color": "#2563eb",
+      "created_at": "2026-09-01T00:00:00Z"
+    },
+    {
+      "id": "crs-d",
+      "code": "IS201",
+      "title": "Database Systems",
+      "doctor_id": "usr-12",
+      "department_id": "dept-2",
+      "credit_hours": 3,
+      "total_lectures": 14,
+      "schedule": "Mon/Wed 10:00–11:30",
+      "room": "IS-Lab 1",
+      "color": "#0ea5e9",
+      "created_at": "2026-09-01T00:00:00Z"
+    },
+    {
+      "id": "crs-e",
+      "code": "IS202",
+      "title": "Systems Analysis",
+      "doctor_id": "usr-12",
+      "department_id": "dept-2",
+      "credit_hours": 3,
+      "total_lectures": 14,
+      "schedule": "Tue/Thu 12:00–13:30",
+      "room": "IS-Lab 2",
+      "color": "#7c3aed",
+      "created_at": "2026-09-01T00:00:00Z"
+    }
+  ],
+  "enrollments": [
+    {
+      "id": "enr-1",
+      "student_id": "usr-1",
+      "course_id": "crs-a",
+      "enrolled_at": "2026-09-01"
+    },
+    {
+      "id": "enr-2",
+      "student_id": "usr-2",
+      "course_id": "crs-a",
+      "enrolled_at": "2026-09-01"
+    },
+    {
+      "id": "enr-3",
+      "student_id": "usr-3",
+      "course_id": "crs-a",
+      "enrolled_at": "2026-09-01"
+    },
+    {
+      "id": "enr-4",
+      "student_id": "usr-2",
+      "course_id": "crs-b",
+      "enrolled_at": "2026-09-01"
+    },
+    {
+      "id": "enr-5",
+      "student_id": "usr-3",
+      "course_id": "crs-b",
+      "enrolled_at": "2026-09-01"
+    },
+    {
+      "id": "enr-6",
+      "student_id": "usr-4",
+      "course_id": "crs-b",
+      "enrolled_at": "2026-09-01"
+    },
+    {
+      "id": "enr-7",
+      "student_id": "usr-3",
+      "course_id": "crs-c",
+      "enrolled_at": "2026-09-01"
+    },
+    {
+      "id": "enr-8",
+      "student_id": "usr-4",
+      "course_id": "crs-c",
+      "enrolled_at": "2026-09-01"
+    },
+    {
+      "id": "enr-9",
+      "student_id": "usr-5",
+      "course_id": "crs-c",
+      "enrolled_at": "2026-09-01"
+    },
+    {
+      "id": "enr-is1",
+      "student_id": "usr-13",
+      "course_id": "crs-d",
+      "enrolled_at": "2026-09-05T00:00:00Z"
+    },
+    {
+      "id": "enr-is2",
+      "student_id": "usr-13",
+      "course_id": "crs-e",
+      "enrolled_at": "2026-09-05T00:00:00Z"
+    },
+    {
+      "id": "enr-is3",
+      "student_id": "usr-14",
+      "course_id": "crs-d",
+      "enrolled_at": "2026-09-05T00:00:00Z"
+    }
+  ],
+  "lectures": [
+    {
+      "id": "lec-a1",
+      "course_id": "crs-a",
+      "number": 1,
+      "title": "The Architecture Landscape: Styles, Patterns & Trade-offs",
+      "date": "2026-10-06",
+      "material_url": null
+    },
+    {
+      "id": "lec-a2",
+      "course_id": "crs-a",
+      "number": 2,
+      "title": "Layered & Hexagonal Architecture Deep Dive",
+      "date": "2026-10-13",
+      "material_url": null
+    },
+    {
+      "id": "lec-a3",
+      "course_id": "crs-a",
+      "number": 3,
+      "title": "Event-Driven Architecture & CQRS",
+      "date": "2026-10-20",
+      "material_url": null
+    },
+    {
+      "id": "lec-b1",
+      "course_id": "crs-b",
+      "number": 1,
+      "title": "Processes & Threads: Fundamentals",
+      "date": "2026-10-07",
+      "material_url": null
+    },
+    {
+      "id": "lec-b2",
+      "course_id": "crs-b",
+      "number": 2,
+      "title": "CPU Scheduling Algorithms",
+      "date": "2026-10-14",
+      "material_url": null
+    },
+    {
+      "id": "lec-b3",
+      "course_id": "crs-b",
+      "number": 3,
+      "title": "Deadlock: Detection, Prevention & Recovery",
+      "date": "2026-10-21",
+      "material_url": null
+    },
+    {
+      "id": "lec-c1",
+      "course_id": "crs-c",
+      "number": 1,
+      "title": "REST Principles & HTTP Semantics",
+      "date": "2026-10-07",
+      "material_url": null
+    },
+    {
+      "id": "lec-c2",
+      "course_id": "crs-c",
+      "number": 2,
+      "title": "API Design: Resources, Versioning & Documentation",
+      "date": "2026-10-14",
+      "material_url": null
+    },
+    {
+      "id": "lec-c3",
+      "course_id": "crs-c",
+      "number": 3,
+      "title": "Authentication & Authorization: JWT, OAuth 2.0",
+      "date": "2026-10-21",
+      "material_url": null
+    }
+  ],
+  "assignments": [
+    {
+      "id": "asg-a1",
+      "course_id": "crs-a",
+      "title": "Assignment 1: Design Pattern Analysis Report",
+      "description": "Analyse three Gang-of-Four design patterns used in a real open-source project. Include class diagrams and a justification of each pattern choice.",
+      "due_date": "2027-06-10T23:59:00Z",
+      "max_grade": 20,
+      "created_at": "2026-10-07T08:00:00Z"
+    },
+    {
+      "id": "asg-a2",
+      "course_id": "crs-a",
+      "title": "Assignment 2: Hexagonal Architecture Refactoring",
+      "description": "Refactor the provided monolith codebase into a Hexagonal (Ports & Adapters) architecture. Document every port and adapter.",
+      "due_date": "2026-10-15T23:59:00Z",
+      "max_grade": 20,
+      "created_at": "2026-09-30T08:00:00Z"
+    },
+    {
+      "id": "asg-b1",
+      "course_id": "crs-b",
+      "title": "Assignment 1: Scheduling Algorithm Simulator",
+      "description": "Implement FCFS, SJF (preemptive) and Round-Robin schedulers in Python. Compare average turnaround times on the given workload.",
+      "due_date": "2027-06-08T23:59:00Z",
+      "max_grade": 25,
+      "created_at": "2026-10-08T08:00:00Z"
+    },
+    {
+      "id": "asg-b2",
+      "course_id": "crs-b",
+      "title": "Assignment 2: Deadlock Detection Lab",
+      "description": "Implement the Banker's algorithm. Include a test suite with at least 5 safe-state and 3 unsafe-state scenarios.",
+      "due_date": "2026-10-18T23:59:00Z",
+      "max_grade": 25,
+      "created_at": "2026-09-28T08:00:00Z"
+    },
+    {
+      "id": "asg-c1",
+      "course_id": "crs-c",
+      "title": "Assignment 1: RESTful API Design & OpenAPI Spec",
+      "description": "Design a RESTful API for a library management system. Provide a full OpenAPI 3.0 specification with request/response examples.",
+      "due_date": "2027-06-12T23:59:00Z",
+      "max_grade": 20,
+      "created_at": "2026-10-08T08:00:00Z"
+    },
+    {
+      "id": "asg-c2",
+      "course_id": "crs-c",
+      "title": "Assignment 2: JWT Authentication Implementation",
+      "description": "Implement a Node.js Express API with JWT login, refresh-token rotation, and role-based route guards.",
+      "due_date": "2026-10-20T23:59:00Z",
+      "max_grade": 20,
+      "created_at": "2026-09-28T08:00:00Z"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "sub-1",
+      "assignment_id": "asg-a2",
+      "student_id": "usr-1",
+      "content": "Attached refactored codebase with full Hexagonal Architecture implementation.",
+      "submitted_at": "2026-10-14T14:20:00Z",
+      "is_late": false,
+      "ai_score_out_of_10": 8.5,
+      "ai_feedback": "Strong separation of domain logic from infrastructure. Ports are well-defined; consider adding an anti-corruption layer for the legacy adapter.",
+      "ai_confidence": 0.94,
+      "doctor_final_grade": 17,
+      "doctor_feedback": "Excellent refactoring. The domain model is clean and the adapters are well-named.",
+      "graded_at": "2026-10-22T10:00:00Z"
+    },
+    {
+      "id": "sub-2",
+      "assignment_id": "asg-a2",
+      "student_id": "usr-2",
+      "content": "Hexagonal architecture applied; see GitHub repo link and design document.",
+      "submitted_at": "2026-10-14T16:45:00Z",
+      "is_late": false,
+      "ai_score_out_of_10": 9.2,
+      "ai_feedback": "Exemplary domain isolation. The inbound HTTP adapter and outbound DB adapter are textbook examples. Minor: missing input validation in the service layer.",
+      "ai_confidence": 0.97,
+      "doctor_final_grade": null,
+      "doctor_feedback": null,
+      "graded_at": null
+    },
+    {
+      "id": "sub-3",
+      "assignment_id": "asg-a2",
+      "student_id": "usr-3",
+      "content": "Partial implementation — apologies for the late submission.",
+      "submitted_at": "2026-10-16T09:15:00Z",
+      "is_late": true,
+      "ai_score_out_of_10": 6.2,
+      "ai_feedback": "The core domain model is correct but the infrastructure layer still leaks domain concerns. The repository interface is missing.",
+      "ai_confidence": 0.88,
+      "doctor_final_grade": null,
+      "doctor_feedback": null,
+      "graded_at": null
+    },
+    {
+      "id": "sub-4",
+      "assignment_id": "asg-b2",
+      "student_id": "usr-2",
+      "content": "Banker's algorithm implementation with 8 test scenarios.",
+      "submitted_at": "2026-10-17T20:00:00Z",
+      "is_late": false,
+      "ai_score_out_of_10": 8.8,
+      "ai_feedback": "Correct safety algorithm implementation. Test cases are thorough. Edge case with n=1 process is handled correctly.",
+      "ai_confidence": 0.92,
+      "doctor_final_grade": 23,
+      "doctor_feedback": "Well done. The test suite is comprehensive.",
+      "graded_at": "2026-10-25T11:00:00Z"
+    },
+    {
+      "id": "sub-5",
+      "assignment_id": "asg-c2",
+      "student_id": "usr-3",
+      "content": "JWT auth implementation with refresh-token rotation.",
+      "submitted_at": "2026-10-19T17:30:00Z",
+      "is_late": false,
+      "ai_score_out_of_10": 7.9,
+      "ai_feedback": "Refresh token rotation is implemented correctly. The role guard middleware is clean. Consider adding rate limiting on the login endpoint.",
+      "ai_confidence": 0.91,
+      "doctor_final_grade": null,
+      "doctor_feedback": null,
+      "graded_at": null
+    },
+    {
+      "id": "sub-6",
+      "assignment_id": "asg-c2",
+      "student_id": "usr-5",
+      "content": "Full JWT implementation with RBAC.",
+      "submitted_at": "2026-10-19T22:00:00Z",
+      "is_late": false,
+      "ai_score_out_of_10": 9,
+      "ai_feedback": "Excellent implementation. RBAC is well-structured. Token expiry handling is robust.",
+      "ai_confidence": 0.96,
+      "doctor_final_grade": null,
+      "doctor_feedback": null,
+      "graded_at": null
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "qz-a1",
+      "course_id": "crs-a",
+      "title": "Quiz 1: Design Patterns Identification",
+      "duration_minutes": 20,
+      "available_from": "2026-10-25T08:00:00Z",
+      "available_to": "2026-10-26T23:59:00Z",
+      "questions": [
+        {
+          "id": "qa1q1",
+          "text": "Which pattern separates an abstraction from its implementation so they can vary independently?",
+          "options": [
+            "Adapter",
+            "Bridge",
+            "Decorator",
+            "Composite"
+          ],
+          "correct_index": 1,
+          "points": 1
+        },
+        {
+          "id": "qa1q2",
+          "text": "The Observer pattern is primarily used to implement which concept?",
+          "options": [
+            "Inheritance hierarchies",
+            "Event-driven communication",
+            "Data caching",
+            "Object pooling"
+          ],
+          "correct_index": 1,
+          "points": 1
+        },
+        {
+          "id": "qa1q3",
+          "text": "Which pattern ensures only one instance of a class exists?",
+          "options": [
+            "Factory Method",
+            "Prototype",
+            "Singleton",
+            "Builder"
+          ],
+          "correct_index": 2,
+          "points": 1
+        },
+        {
+          "id": "qa1q4",
+          "text": "The Strategy pattern enables:",
+          "options": [
+            "Lazy object creation",
+            "Switching algorithms at runtime",
+            "Undoable operations",
+            "Object tree traversal"
+          ],
+          "correct_index": 1,
+          "points": 1
+        },
+        {
+          "id": "qa1q5",
+          "text": "Which pattern converts the interface of a class into another interface that clients expect?",
+          "options": [
+            "Facade",
+            "Proxy",
+            "Adapter",
+            "Flyweight"
+          ],
+          "correct_index": 2,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "qz-a2",
+      "course_id": "crs-a",
+      "title": "Quiz 2: Architectural Styles",
+      "duration_minutes": 25,
+      "available_from": "2026-11-05T08:00:00Z",
+      "available_to": "2026-11-06T23:59:00Z",
+      "questions": [
+        {
+          "id": "qa2q1",
+          "text": "In a Hexagonal Architecture, what is an 'adapter'?",
+          "options": [
+            "An implementation of a domain service",
+            "The translation layer between domain and external system",
+            "A domain entity",
+            "A use-case orchestrator"
+          ],
+          "correct_index": 1,
+          "points": 1
+        },
+        {
+          "id": "qa2q2",
+          "text": "CQRS stands for:",
+          "options": [
+            "Command Query Responsibility Segregation",
+            "Component Query Resource Separation",
+            "Controller Query Response Structure",
+            "Command Queue Request Service"
+          ],
+          "correct_index": 0,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "qz-b1",
+      "course_id": "crs-b",
+      "title": "Quiz 1: Process Scheduling",
+      "duration_minutes": 15,
+      "available_from": "2026-10-27T08:00:00Z",
+      "available_to": "2026-10-28T23:59:00Z",
+      "questions": [
+        {
+          "id": "qb1q1",
+          "text": "Which scheduling algorithm may cause starvation?",
+          "options": [
+            "Round Robin",
+            "FCFS",
+            "Priority Scheduling",
+            "Multilevel Queue"
+          ],
+          "correct_index": 2,
+          "points": 1
+        },
+        {
+          "id": "qb1q2",
+          "text": "Round-Robin scheduling uses a concept called:",
+          "options": [
+            "Priority level",
+            "Time quantum",
+            "Arrival rate",
+            "Burst window"
+          ],
+          "correct_index": 1,
+          "points": 1
+        },
+        {
+          "id": "qb1q3",
+          "text": "In SJF (non-preemptive), a new short process arriving will:",
+          "options": [
+            "Preempt the running process",
+            "Wait until the running process finishes",
+            "Be discarded",
+            "Inherit the running process's priority"
+          ],
+          "correct_index": 1,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "qz-b2",
+      "course_id": "crs-b",
+      "title": "Quiz 2: Memory Management",
+      "duration_minutes": 20,
+      "available_from": "2026-11-10T08:00:00Z",
+      "available_to": "2026-11-11T23:59:00Z",
+      "questions": [
+        {
+          "id": "qb2q1",
+          "text": "What is the purpose of a TLB (Translation Lookaside Buffer)?",
+          "options": [
+            "To store the page table permanently",
+            "To speed up virtual-to-physical address translation",
+            "To handle page faults",
+            "To compress memory pages"
+          ],
+          "correct_index": 1,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "qz-c1",
+      "course_id": "crs-c",
+      "title": "Quiz 1: REST Fundamentals",
+      "duration_minutes": 15,
+      "available_from": "2026-10-28T08:00:00Z",
+      "available_to": "2026-10-29T23:59:00Z",
+      "questions": [
+        {
+          "id": "qc1q1",
+          "text": "Which HTTP method is idempotent AND safe?",
+          "options": [
+            "POST",
+            "DELETE",
+            "GET",
+            "PATCH"
+          ],
+          "correct_index": 2,
+          "points": 1
+        },
+        {
+          "id": "qc1q2",
+          "text": "A REST API returning 201 Created should also include:",
+          "options": [
+            "A redirect header",
+            "A Location header pointing to the new resource",
+            "An ETag header",
+            "A WWW-Authenticate header"
+          ],
+          "correct_index": 1,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "qz-c2",
+      "course_id": "crs-c",
+      "title": "Quiz 2: API Security",
+      "duration_minutes": 20,
+      "available_from": "2026-11-11T08:00:00Z",
+      "available_to": "2026-11-12T23:59:00Z",
+      "questions": [
+        {
+          "id": "qc2q1",
+          "text": "JWT stands for:",
+          "options": [
+            "Java Web Toolkit",
+            "JSON Web Token",
+            "JavaScript Webservice Transport",
+            "Joint Web Transfer"
+          ],
+          "correct_index": 1,
+          "points": 1
+        }
+      ]
+    }
+  ],
+  "quiz_attempts": [
+    {
+      "id": "qa-1",
+      "quiz_id": "qz-a1",
+      "student_id": "usr-1",
+      "answers": [
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "score": 5,
+      "total": 5,
+      "submitted_at": "2026-10-25T10:15:00Z"
+    },
+    {
+      "id": "qa-2",
+      "quiz_id": "qz-a1",
+      "student_id": "usr-2",
+      "answers": [
+        1,
+        1,
+        2,
+        0,
+        2
+      ],
+      "score": 4,
+      "total": 5,
+      "submitted_at": "2026-10-25T11:30:00Z"
+    },
+    {
+      "id": "qa-3",
+      "quiz_id": "qz-a1",
+      "student_id": "usr-3",
+      "answers": [
+        0,
+        1,
+        2,
+        1,
+        2
+      ],
+      "score": 4,
+      "total": 5,
+      "submitted_at": "2026-10-26T09:00:00Z"
+    },
+    {
+      "id": "qa-4",
+      "quiz_id": "qz-b1",
+      "student_id": "usr-2",
+      "answers": [
+        2,
+        1,
+        1
+      ],
+      "score": 3,
+      "total": 3,
+      "submitted_at": "2026-10-27T09:45:00Z"
+    },
+    {
+      "id": "qa-5",
+      "quiz_id": "qz-b1",
+      "student_id": "usr-3",
+      "answers": [
+        2,
+        1,
+        0
+      ],
+      "score": 2,
+      "total": 3,
+      "submitted_at": "2026-10-27T10:20:00Z"
+    },
+    {
+      "id": "qa-6",
+      "quiz_id": "qz-b1",
+      "student_id": "usr-4",
+      "answers": [
+        2,
+        1,
+        1
+      ],
+      "score": 3,
+      "total": 3,
+      "submitted_at": "2026-10-27T11:00:00Z"
+    },
+    {
+      "id": "qa-7",
+      "quiz_id": "qz-c1",
+      "student_id": "usr-3",
+      "answers": [
+        2,
+        1
+      ],
+      "score": 2,
+      "total": 2,
+      "submitted_at": "2026-10-28T09:30:00Z"
+    },
+    {
+      "id": "qa-8",
+      "quiz_id": "qz-c1",
+      "student_id": "usr-5",
+      "answers": [
+        2,
+        1
+      ],
+      "score": 2,
+      "total": 2,
+      "submitted_at": "2026-10-28T10:00:00Z"
+    }
+  ],
+  "attendance_sessions": [
+    {
+      "id": "ses-a1",
+      "course_id": "crs-a",
+      "lecture_id": "lec-a1",
+      "date": "2026-10-06",
+      "method": "manual"
+    },
+    {
+      "id": "ses-a2",
+      "course_id": "crs-a",
+      "lecture_id": "lec-a2",
+      "date": "2026-10-13",
+      "method": "manual"
+    },
+    {
+      "id": "ses-a3",
+      "course_id": "crs-a",
+      "lecture_id": "lec-a3",
+      "date": "2026-10-20",
+      "method": "dynamic_qr"
+    },
+    {
+      "id": "ses-b1",
+      "course_id": "crs-b",
+      "lecture_id": "lec-b1",
+      "date": "2026-10-07",
+      "method": "manual"
+    },
+    {
+      "id": "ses-b2",
+      "course_id": "crs-b",
+      "lecture_id": "lec-b2",
+      "date": "2026-10-14",
+      "method": "manual"
+    },
+    {
+      "id": "ses-b3",
+      "course_id": "crs-b",
+      "lecture_id": "lec-b3",
+      "date": "2026-10-21",
+      "method": "dynamic_qr"
+    },
+    {
+      "id": "ses-c1",
+      "course_id": "crs-c",
+      "lecture_id": "lec-c1",
+      "date": "2026-10-07",
+      "method": "manual"
+    },
+    {
+      "id": "ses-c2",
+      "course_id": "crs-c",
+      "lecture_id": "lec-c2",
+      "date": "2026-10-14",
+      "method": "manual"
+    },
+    {
+      "id": "ses-c3",
+      "course_id": "crs-c",
+      "lecture_id": "lec-c3",
+      "date": "2026-10-21",
+      "method": "manual"
+    }
+  ],
+  "attendance_records": [
+    {
+      "id": "atr-a1-1",
+      "session_id": "ses-a1",
+      "student_id": "usr-1",
+      "status": "present"
+    },
+    {
+      "id": "atr-a1-2",
+      "session_id": "ses-a1",
+      "student_id": "usr-2",
+      "status": "present"
+    },
+    {
+      "id": "atr-a1-3",
+      "session_id": "ses-a1",
+      "student_id": "usr-3",
+      "status": "present"
+    },
+    {
+      "id": "atr-a2-1",
+      "session_id": "ses-a2",
+      "student_id": "usr-1",
+      "status": "present"
+    },
+    {
+      "id": "atr-a2-2",
+      "session_id": "ses-a2",
+      "student_id": "usr-2",
+      "status": "absent"
+    },
+    {
+      "id": "atr-a2-3",
+      "session_id": "ses-a2",
+      "student_id": "usr-3",
+      "status": "present"
+    },
+    {
+      "id": "atr-a3-1",
+      "session_id": "ses-a3",
+      "student_id": "usr-1",
+      "status": "present"
+    },
+    {
+      "id": "atr-a3-2",
+      "session_id": "ses-a3",
+      "student_id": "usr-2",
+      "status": "present"
+    },
+    {
+      "id": "atr-a3-3",
+      "session_id": "ses-a3",
+      "student_id": "usr-3",
+      "status": "absent"
+    },
+    {
+      "id": "atr-b1-1",
+      "session_id": "ses-b1",
+      "student_id": "usr-2",
+      "status": "present"
+    },
+    {
+      "id": "atr-b1-2",
+      "session_id": "ses-b1",
+      "student_id": "usr-3",
+      "status": "present"
+    },
+    {
+      "id": "atr-b1-3",
+      "session_id": "ses-b1",
+      "student_id": "usr-4",
+      "status": "present"
+    },
+    {
+      "id": "atr-b2-1",
+      "session_id": "ses-b2",
+      "student_id": "usr-2",
+      "status": "present"
+    },
+    {
+      "id": "atr-b2-2",
+      "session_id": "ses-b2",
+      "student_id": "usr-3",
+      "status": "absent"
+    },
+    {
+      "id": "atr-b2-3",
+      "session_id": "ses-b2",
+      "student_id": "usr-4",
+      "status": "present"
+    },
+    {
+      "id": "atr-b3-1",
+      "session_id": "ses-b3",
+      "student_id": "usr-2",
+      "status": "present"
+    },
+    {
+      "id": "atr-b3-2",
+      "session_id": "ses-b3",
+      "student_id": "usr-3",
+      "status": "present"
+    },
+    {
+      "id": "atr-b3-3",
+      "session_id": "ses-b3",
+      "student_id": "usr-4",
+      "status": "absent"
+    },
+    {
+      "id": "atr-c1-1",
+      "session_id": "ses-c1",
+      "student_id": "usr-3",
+      "status": "present"
+    },
+    {
+      "id": "atr-c1-2",
+      "session_id": "ses-c1",
+      "student_id": "usr-4",
+      "status": "present"
+    },
+    {
+      "id": "atr-c1-3",
+      "session_id": "ses-c1",
+      "student_id": "usr-5",
+      "status": "present"
+    },
+    {
+      "id": "atr-c2-1",
+      "session_id": "ses-c2",
+      "student_id": "usr-3",
+      "status": "present"
+    },
+    {
+      "id": "atr-c2-2",
+      "session_id": "ses-c2",
+      "student_id": "usr-4",
+      "status": "present"
+    },
+    {
+      "id": "atr-c2-3",
+      "session_id": "ses-c2",
+      "student_id": "usr-5",
+      "status": "absent"
+    },
+    {
+      "id": "atr-c3-1",
+      "session_id": "ses-c3",
+      "student_id": "usr-3",
+      "status": "present"
+    },
+    {
+      "id": "atr-c3-2",
+      "session_id": "ses-c3",
+      "student_id": "usr-4",
+      "status": "present"
+    },
+    {
+      "id": "atr-c3-3",
+      "session_id": "ses-c3",
+      "student_id": "usr-5",
+      "status": "present"
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg-1",
+      "sender_id": "usr-6",
+      "sender_type": "doctor",
+      "sender_name": "Dr. Ahmed Mansour",
+      "recipient_id": "usr-1",
+      "course_id": "crs-a",
+      "type": "notice",
+      "subject": "SE301 – Assignment 2 Clarification",
+      "body": "Please note that the refactoring should target the payment module specifically. You may use any language from our approved list.",
+      "created_at": "2026-10-08T09:00:00Z",
+      "is_read": true
+    },
+    {
+      "id": "msg-2",
+      "sender_id": null,
+      "sender_type": "system",
+      "sender_name": "A Plus System",
+      "recipient_id": "usr-1",
+      "course_id": null,
+      "type": "system",
+      "subject": "Grade Posted: SE301 – Assignment 2",
+      "body": "Your final grade for Assignment 2 (Hexagonal Architecture Refactoring) has been posted: 17/20.",
+      "created_at": "2026-10-22T10:05:00Z",
+      "is_read": false
+    },
+    {
+      "id": "msg-8",
+      "sender_id": null,
+      "sender_type": "system",
+      "sender_name": "A Plus System",
+      "recipient_id": "usr-1",
+      "course_id": "crs-a",
+      "type": "warning",
+      "subject": "SE301 – Submission Deadline Reminder",
+      "body": "Assignment 1 closes soon. Submit your work before the deadline to avoid a late flag.",
+      "created_at": "2026-10-28T11:00:00Z",
+      "is_read": false
+    },
+    {
+      "id": "msg-9",
+      "sender_id": "usr-6",
+      "sender_type": "doctor",
+      "sender_name": "Dr. Ahmed Mansour",
+      "recipient_id": "usr-1",
+      "course_id": "crs-a",
+      "type": "suggestion",
+      "subject": "SE301 – Suggested Review Before Assignment 1",
+      "body": "Review the lecture material on design-pattern trade-offs before finalizing your analysis report.",
+      "created_at": "2026-10-29T09:30:00Z",
+      "is_read": false
+    },
+    {
+      "id": "msg-3",
+      "sender_id": "usr-6",
+      "sender_type": "doctor",
+      "sender_name": "Dr. Ahmed Mansour",
+      "recipient_id": "usr-2",
+      "course_id": "crs-a",
+      "type": "notice",
+      "subject": "SE301 – Office Hours Rescheduled",
+      "body": "This week's office hours are moved to Wednesday at 1:00 PM due to department council meetings.",
+      "created_at": "2026-10-20T08:00:00Z",
+      "is_read": false
+    },
+    {
+      "id": "msg-4",
+      "sender_id": null,
+      "sender_type": "system",
+      "sender_name": "A Plus System",
+      "recipient_id": "usr-2",
+      "course_id": "crs-a",
+      "type": "warning",
+      "subject": "Absence Notice: SE301 – 1 Absence Recorded",
+      "body": "You have 1 absence recorded in SE301 Software Architecture & Design Patterns. The penalty threshold is 2 absences.",
+      "created_at": "2026-10-13T14:00:00Z",
+      "is_read": true
+    },
+    {
+      "id": "msg-5",
+      "sender_id": null,
+      "sender_type": "system",
+      "sender_name": "A Plus System",
+      "recipient_id": "usr-3",
+      "course_id": "crs-a",
+      "type": "warning",
+      "subject": "Absence Warning: SE301 – Penalty Threshold Reached",
+      "body": "You have reached 2 absences in SE301 Software Architecture & Design Patterns. Further absences may incur a grade penalty per university policy.",
+      "created_at": "2026-10-20T14:30:00Z",
+      "is_read": false
+    },
+    {
+      "id": "msg-6",
+      "sender_id": "usr-6",
+      "sender_type": "doctor",
+      "sender_name": "Dr. Ahmed Mansour",
+      "recipient_id": "usr-3",
+      "course_id": "crs-a",
+      "type": "suggestion",
+      "subject": "SE301 – Suggested Reading for Assignment 3",
+      "body": "I recommend reviewing chapters 4 and 5 of 'Clean Architecture' by Robert Martin before attempting Assignment 3.",
+      "created_at": "2026-10-25T10:00:00Z",
+      "is_read": false
+    },
+    {
+      "id": "msg-7",
+      "sender_id": "usr-7",
+      "sender_type": "doctor",
+      "sender_name": "Dr. Sara Nabil",
+      "recipient_id": "usr-5",
+      "course_id": "crs-c",
+      "type": "notice",
+      "subject": "SE302 – Quiz 1 Results Posted",
+      "body": "Quiz 1 results are now available. You can view your score in the Quizzes section.",
+      "created_at": "2026-10-29T09:00:00Z",
+      "is_read": false
+    },
+    {
+      "id": "msg-dean-1",
+      "sender_id": "usr-8",
+      "sender_type": "admin",
+      "sender_name": "Rania Hatem",
+      "recipient_id": "usr-9",
+      "course_id": null,
+      "type": "notice",
+      "subject": "CS Department Monthly Performance Summary",
+      "body": "Please find the summary of student attendance and course progression across all active Computer Science courses for your review.",
+      "created_at": "2026-10-28T09:30:00Z",
+      "is_read": true
+    },
+    {
+      "id": "msg-dean-2",
+      "sender_id": "usr-11",
+      "sender_type": "admin",
+      "sender_name": "Dina Essam",
+      "recipient_id": "usr-9",
+      "course_id": null,
+      "type": "suggestion",
+      "subject": "Information Systems Lab Resource Allocation",
+      "body": "We request approval for expanding server computing capacity in IS-Lab 1 to support the advanced database indexing practicals.",
+      "created_at": "2026-10-29T11:15:00Z",
+      "is_read": false
+    }
+  ],
+  "points_ledger": [
+    {
+      "id": "pts-1",
+      "student_id": "usr-1",
+      "month": "2026-10",
+      "source": "submission",
+      "points": 50,
+      "reference_id": "sub-1",
+      "description": "On-time submission: SE301 – Assignment 2",
+      "created_at": "2026-10-14T14:20:00Z"
+    },
+    {
+      "id": "pts-2",
+      "student_id": "usr-1",
+      "month": "2026-10",
+      "source": "quiz",
+      "points": 30,
+      "reference_id": "qa-1",
+      "description": "Quiz completed: SE301 – Quiz 1",
+      "created_at": "2026-10-25T10:15:00Z"
+    },
+    {
+      "id": "pts-3",
+      "student_id": "usr-1",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-a1-1",
+      "description": "Attendance: SE301 – Lecture 1",
+      "created_at": "2026-10-06T11:30:00Z"
+    },
+    {
+      "id": "pts-4",
+      "student_id": "usr-1",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-a2-1",
+      "description": "Attendance: SE301 – Lecture 2",
+      "created_at": "2026-10-13T11:30:00Z"
+    },
+    {
+      "id": "pts-5",
+      "student_id": "usr-1",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-a3-1",
+      "description": "Attendance: SE301 – Lecture 3",
+      "created_at": "2026-10-20T11:30:00Z"
+    },
+    {
+      "id": "pts-6",
+      "student_id": "usr-2",
+      "month": "2026-10",
+      "source": "submission",
+      "points": 50,
+      "reference_id": "sub-2",
+      "description": "On-time submission: SE301 – Assignment 2",
+      "created_at": "2026-10-14T16:45:00Z"
+    },
+    {
+      "id": "pts-7",
+      "student_id": "usr-2",
+      "month": "2026-10",
+      "source": "quiz",
+      "points": 30,
+      "reference_id": "qa-2",
+      "description": "Quiz completed: SE301 – Quiz 1",
+      "created_at": "2026-10-25T11:30:00Z"
+    },
+    {
+      "id": "pts-8",
+      "student_id": "usr-2",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-a1-2",
+      "description": "Attendance: SE301 – Lecture 1",
+      "created_at": "2026-10-06T11:30:00Z"
+    },
+    {
+      "id": "pts-9",
+      "student_id": "usr-2",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-b1-1",
+      "description": "Attendance: SE304 – Lecture 1",
+      "created_at": "2026-10-07T13:45:00Z"
+    },
+    {
+      "id": "pts-10",
+      "student_id": "usr-3",
+      "month": "2026-10",
+      "source": "quiz",
+      "points": 30,
+      "reference_id": "qa-3",
+      "description": "Quiz completed: SE301 – Quiz 1",
+      "created_at": "2026-10-26T09:00:00Z"
+    },
+    {
+      "id": "pts-11",
+      "student_id": "usr-3",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-a1-3",
+      "description": "Attendance: SE301 – Lecture 1",
+      "created_at": "2026-10-06T11:30:00Z"
+    },
+    {
+      "id": "pts-12",
+      "student_id": "usr-3",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-b1-2",
+      "description": "Attendance: SE304 – Lecture 1",
+      "created_at": "2026-10-07T13:45:00Z"
+    },
+    {
+      "id": "pts-13",
+      "student_id": "usr-3",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-c1-1",
+      "description": "Attendance: SE302 – Lecture 1",
+      "created_at": "2026-10-07T14:30:00Z"
+    },
+    {
+      "id": "pts-14",
+      "student_id": "usr-4",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-b1-3",
+      "description": "Attendance: SE304 – Lecture 1",
+      "created_at": "2026-10-07T13:45:00Z"
+    },
+    {
+      "id": "pts-15",
+      "student_id": "usr-4",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-c1-2",
+      "description": "Attendance: SE302 – Lecture 1",
+      "created_at": "2026-10-07T14:30:00Z"
+    },
+    {
+      "id": "pts-16",
+      "student_id": "usr-4",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-b2-3",
+      "description": "Attendance: SE304 – Lecture 2",
+      "created_at": "2026-10-14T13:45:00Z"
+    },
+    {
+      "id": "pts-17",
+      "student_id": "usr-5",
+      "month": "2026-10",
+      "source": "quiz",
+      "points": 30,
+      "reference_id": "qa-8",
+      "description": "Quiz completed: SE302 – Quiz 1",
+      "created_at": "2026-10-28T10:00:00Z"
+    },
+    {
+      "id": "pts-18",
+      "student_id": "usr-5",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-c1-3",
+      "description": "Attendance: SE302 – Lecture 1",
+      "created_at": "2026-10-07T14:30:00Z"
+    },
+    {
+      "id": "pts-19",
+      "student_id": "usr-5",
+      "month": "2026-10",
+      "source": "attendance",
+      "points": 10,
+      "reference_id": "atr-c3-3",
+      "description": "Attendance: SE302 – Lecture 3",
+      "created_at": "2026-10-21T14:30:00Z"
+    },
+    {
+      "id": "pts-sep-1",
+      "student_id": "usr-1",
+      "month": "2026-09",
+      "source": "bonus",
+      "points": 100,
+      "reference_id": null,
+      "description": "Bonus: Outstanding in-class presentation",
+      "created_at": "2026-09-20T12:00:00Z"
+    },
+    {
+      "id": "pts-sep-2",
+      "student_id": "usr-2",
+      "month": "2026-09",
+      "source": "bonus",
+      "points": 80,
+      "reference_id": null,
+      "description": "Bonus: Best project demo in September",
+      "created_at": "2026-09-25T12:00:00Z"
+    },
+    {
+      "id": "pts-sep-3",
+      "student_id": "usr-13",
+      "month": "2026-09",
+      "source": "bonus",
+      "points": 75,
+      "reference_id": null,
+      "description": "Bonus: Database Schema Design Excellence",
+      "created_at": "2026-09-22T10:00:00Z"
+    },
+    {
+      "id": "pts-sep-4",
+      "student_id": "usr-14",
+      "month": "2026-09",
+      "source": "bonus",
+      "points": 60,
+      "reference_id": null,
+      "description": "Bonus: Requirements Analysis Case Study",
+      "created_at": "2026-09-23T14:00:00Z"
+    },
+    {
+      "id": "pts-is-1",
+      "student_id": "usr-13",
+      "month": "2026-10",
+      "source": "bonus",
+      "points": 90,
+      "reference_id": null,
+      "description": "Bonus: Top performance in SQL Optimization",
+      "created_at": "2026-10-18T11:00:00Z"
+    },
+    {
+      "id": "pts-is-2",
+      "student_id": "usr-14",
+      "month": "2026-10",
+      "source": "bonus",
+      "points": 70,
+      "reference_id": null,
+      "description": "Bonus: Diligent participation in lab work",
+      "created_at": "2026-10-20T11:30:00Z"
+    }
+  ],
+  "ratings": [
+    {
+      "id": "rat-1",
+      "student_id": "usr-1",
+      "target_type": "lecture",
+      "target_id": "lec-a1",
+      "course_id": "crs-a",
+      "score": 5,
+      "comment": "Extremely clear overview. The trade-off matrix was very useful.",
+      "created_at": "2026-10-06T12:00:00Z"
+    },
+    {
+      "id": "rat-2",
+      "student_id": "usr-2",
+      "target_type": "lecture",
+      "target_id": "lec-a1",
+      "course_id": "crs-a",
+      "score": 4,
+      "comment": "Good pace. Would appreciate more live coding examples.",
+      "created_at": "2026-10-06T12:30:00Z"
+    },
+    {
+      "id": "rat-3",
+      "student_id": "usr-1",
+      "target_type": "lecture",
+      "target_id": "lec-a2",
+      "course_id": "crs-a",
+      "score": 5,
+      "comment": "The hexagonal architecture diagram made everything click.",
+      "created_at": "2026-10-13T12:00:00Z"
+    },
+    {
+      "id": "rat-4",
+      "student_id": "usr-3",
+      "target_type": "lecture",
+      "target_id": "lec-b1",
+      "course_id": "crs-b",
+      "score": 4,
+      "comment": null,
+      "created_at": "2026-10-07T14:00:00Z"
+    },
+    {
+      "id": "rat-5",
+      "student_id": "usr-1",
+      "target_type": "doctor",
+      "target_id": "usr-6",
+      "course_id": "crs-a",
+      "score": 5,
+      "comment": "Very approachable and explains complex topics clearly.",
+      "created_at": "2026-10-13T13:00:00Z"
+    },
+    {
+      "id": "rat-6",
+      "student_id": "usr-2",
+      "target_type": "doctor",
+      "target_id": "usr-6",
+      "course_id": "crs-a",
+      "score": 4,
+      "comment": "Great teaching style. Feedback on assignments could be faster.",
+      "created_at": "2026-10-22T09:00:00Z"
+    },
+    {
+      "id": "rat-7",
+      "student_id": "usr-3",
+      "target_type": "doctor",
+      "target_id": "usr-7",
+      "course_id": "crs-c",
+      "score": 5,
+      "comment": "Excellent real-world API examples. Very helpful office hours.",
+      "created_at": "2026-10-21T15:00:00Z"
+    },
+    {
+      "id": "rat-8",
+      "student_id": "usr-13",
+      "target_type": "doctor",
+      "target_id": "usr-12",
+      "course_id": "crs-d",
+      "score": 5,
+      "comment": "Dr. Khaled explains database indexing and query optimization exceptionally well.",
+      "created_at": "2026-10-20T12:00:00Z"
+    },
+    {
+      "id": "rat-9",
+      "student_id": "usr-14",
+      "target_type": "doctor",
+      "target_id": "usr-12",
+      "course_id": "crs-d",
+      "score": 4,
+      "comment": "Solid practical lab sessions with PostgreSQL and normalization exercises.",
+      "created_at": "2026-10-22T14:30:00Z"
+    }
+  ],
+  "todos": [
+    {
+      "id": "todo-1",
+      "student_id": "usr-1",
+      "title": "Review Hexagonal Architecture notes before Quiz 2",
+      "course_code": "SE301",
+      "due_date": "2026-11-04",
+      "priority": "high",
+      "completed": false,
+      "created_at": "2026-10-28T10:00:00Z"
+    },
+    {
+      "id": "todo-2",
+      "student_id": "usr-1",
+      "title": "Submit Assignment 1: Design Pattern Report",
+      "course_code": "SE301",
+      "due_date": "2026-11-10",
+      "priority": "high",
+      "completed": false,
+      "created_at": "2026-10-27T09:00:00Z"
+    },
+    {
+      "id": "todo-3",
+      "student_id": "usr-1",
+      "title": "Prepare quiz notes for SE301 Quiz 2",
+      "course_code": "SE301",
+      "due_date": "2026-11-05",
+      "priority": "medium",
+      "completed": true,
+      "created_at": "2026-10-25T14:00:00Z"
+    },
+    {
+      "id": "todo-4",
+      "student_id": "usr-2",
+      "title": "Finish SE304 Assignment 1 – Scheduler Simulator",
+      "course_code": "SE304",
+      "due_date": "2026-11-08",
+      "priority": "high",
+      "completed": false,
+      "created_at": "2026-10-29T08:00:00Z"
+    },
+    {
+      "id": "todo-5",
+      "student_id": "usr-2",
+      "title": "Read Chapter 7 of Operating Systems Concepts",
+      "course_code": "SE304",
+      "due_date": "2026-11-01",
+      "priority": "medium",
+      "completed": false,
+      "created_at": "2026-10-26T11:00:00Z"
+    },
+    {
+      "id": "todo-6",
+      "student_id": "usr-3",
+      "title": "Complete SE302 Assignment 1 – OpenAPI Spec",
+      "course_code": "SE302",
+      "due_date": "2026-11-12",
+      "priority": "high",
+      "completed": false,
+      "created_at": "2026-10-29T10:00:00Z"
+    }
+  ],
+  "settings": {
+    "id": "settings-1",
+    "absence_warning_threshold": 2,
+    "rating_cooldown_days": 7,
+    "points_submission_on_time": 50,
+    "points_quiz_completion": 30,
+    "points_attendance_present": 10,
+    "updated_at": "2026-10-01T00:00:00Z",
+    "updated_by": null
+  },
+  "broadcasts": [
+    {
+      "id": "bcast-seed-1",
+      "sender_id": "usr-9",
+      "scope": "college",
+      "audience": "college",
+      "department_id": null,
+      "course_id": null,
+      "subject": "Academic Calendar & Fall Semester Guidelines",
+      "body": "Welcome to the Fall academic term. All students and faculty are reminded to adhere to institutional attendance thresholds and submission deadlines.",
+      "recipient_count": 12,
+      "created_at": "2026-10-01T08:00:00Z"
+    },
+    {
+      "id": "bcast-seed-2",
+      "sender_id": "usr-9",
+      "scope": "college",
+      "audience": "all_doctors",
+      "department_id": null,
+      "course_id": null,
+      "subject": "Midterm Assessment Submission Window",
+      "body": "Faculty members are requested to complete grading and rubric feedback for all midterm assignments within one week of the submission deadline.",
+      "recipient_count": 3,
+      "created_at": "2026-10-15T10:00:00Z"
+    }
+  ]
+}

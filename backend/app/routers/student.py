@@ -1,0 +1,846 @@
+"""Student domain FastAPI router matching docs/api-contract.md."""
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+import uuid
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.clock import now
+from app.core.errors import api_error
+from app.db.session import get_db
+from app.deps.auth import require_role
+from app.models.models import (
+    Assignment,
+    AttendanceRecord,
+    AttendanceSession,
+    Course,
+    Department,
+    Enrollment,
+    Lecture,
+    Message,
+    PointsLedger,
+    Quiz,
+    QuizAttempt,
+    Rating,
+    Setting,
+    Submission,
+    Todo,
+    User,
+)
+
+router = APIRouter(prefix="/student", tags=["student"])
+
+
+class SubmitAssignmentRequest(BaseModel):
+    content: str = Field(..., min_length=1)
+
+
+class AttemptQuizRequest(BaseModel):
+    answers: dict[str, int] = Field(default_factory=dict)
+
+
+class CreateTodoRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    course_code: str | None = Field(default=None, max_length=20)
+    due_date: date | None = None
+    priority: str = Field(default="medium")
+
+
+class UpdateTodoRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    course_code: str | None = Field(default=None, max_length=20)
+    due_date: date | None = None
+    priority: str | None = None
+    completed: bool | None = None
+
+
+class CreateRatingRequest(BaseModel):
+    target_type: str
+    target_id: str
+    course_id: str | None = None
+    score: int
+    comment: str | None = None
+
+
+def _utc_naive() -> datetime:
+    current = now()
+    if current.tzinfo is not None:
+        return current.astimezone(timezone.utc).replace(tzinfo=None)
+    return current
+
+
+def _iso(dt: datetime | date | None) -> str | None:
+    if dt is None:
+        return None
+    if isinstance(dt, datetime):
+        return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return dt.isoformat()
+
+
+def _get_settings(db: Session) -> Setting:
+    setting = db.scalar(select(Setting))
+    if setting is None:
+        return Setting(
+            id="settings-1",
+            absence_warning_threshold=2,
+            rating_cooldown_days=7,
+            points_submission_on_time=50,
+            points_quiz_completion=30,
+            points_attendance_present=10,
+            updated_at=_utc_naive(),
+            updated_by=None,
+        )
+    return setting
+
+
+def _enrolled_course_ids(db: Session, student_id: str) -> list[str]:
+    return list(
+        db.scalars(select(Enrollment.course_id).where(Enrollment.student_id == student_id)).all()
+    )
+
+
+def _require_enrolled(db: Session, student_id: str, course_id: str) -> None:
+    enrolled = db.scalar(
+        select(Enrollment.id).where(
+            Enrollment.student_id == student_id,
+            Enrollment.course_id == course_id,
+        )
+    )
+    if enrolled is None:
+        raise api_error(403, "Forbidden: not enrolled in this course.")
+
+
+@router.get("/dashboard/summary")
+def get_dashboard_summary(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    course_ids = _enrolled_course_ids(db, user.id)
+    month_key = _utc_naive().strftime("%Y-%m")
+
+    points_total = (
+        db.scalar(
+            select(func.coalesce(func.sum(PointsLedger.points), 0)).where(
+                PointsLedger.student_id == user.id,
+                PointsLedger.month == month_key,
+            )
+        )
+        or 0
+    )
+
+    unread_count = (
+        db.scalar(
+            select(func.count(Message.id)).where(
+                Message.recipient_id == user.id,
+                Message.is_read.is_(False),
+            )
+        )
+        or 0
+    )
+
+    pending_todos = (
+        db.scalar(
+            select(func.count(Todo.id)).where(
+                Todo.student_id == user.id,
+                Todo.completed.is_(False),
+            )
+        )
+        or 0
+    )
+
+    total_records = 0
+    present_records = 0
+    if course_ids:
+        records = db.scalars(
+            select(AttendanceRecord)
+            .join(AttendanceSession, AttendanceRecord.session_id == AttendanceSession.id)
+            .where(
+                AttendanceRecord.student_id == user.id,
+                AttendanceSession.course_id.in_(course_ids),
+            )
+        ).all()
+        total_records = len(records)
+        present_records = sum(1 for r in records if r.status == "present")
+
+    attendance_rate = round((present_records / total_records) * 100) if total_records else 100
+
+    return {
+        "enrolled_courses": len(course_ids),
+        "attendance_rate": attendance_rate,
+        "monthly_points": int(points_total),
+        "unread_messages": int(unread_count),
+        "pending_todos": int(pending_todos),
+    }
+
+
+@router.get("/courses")
+def get_courses(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    course_ids = _enrolled_course_ids(db, user.id)
+    if not course_ids:
+        return {"items": []}
+
+    courses = db.scalars(select(Course).where(Course.id.in_(course_ids))).all()
+    doctors = {
+        u.id: u.full_name
+        for u in db.scalars(select(User).where(User.id.in_([c.doctor_id for c in courses]))).all()
+    }
+    items = []
+    for c in courses:
+        items.append(
+            {
+                "id": c.id,
+                "code": c.code,
+                "title": c.title,
+                "doctor_id": c.doctor_id,
+                "doctor_name": doctors.get(c.doctor_id, ""),
+                "credit_hours": c.credit_hours,
+                "schedule": c.schedule,
+                "room": c.room,
+                "total_lectures": c.total_lectures,
+            }
+        )
+    return {"items": items}
+
+
+@router.get("/courses/{course_id}")
+def get_course_detail(
+    course_id: str,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    course = db.get(Course, course_id)
+    if course is None:
+        raise api_error(404, "Course not found.")
+    _require_enrolled(db, user.id, course_id)
+
+    doctor = db.get(User, course.doctor_id)
+    lectures = db.scalars(
+        select(Lecture).where(Lecture.course_id == course_id).order_by(Lecture.number)
+    ).all()
+
+    return {
+        "id": course.id,
+        "code": course.code,
+        "title": course.title,
+        "doctor_id": course.doctor_id,
+        "doctor_name": doctor.full_name if doctor else "",
+        "credit_hours": course.credit_hours,
+        "schedule": course.schedule,
+        "room": course.room,
+        "total_lectures": course.total_lectures,
+        "lectures": [
+            {
+                "id": lec.id,
+                "number": lec.number,
+                "title": lec.title,
+                "date": _iso(lec.date),
+                "material_url": lec.material_url,
+            }
+            for lec in lectures
+        ],
+    }
+
+
+@router.get("/assignments")
+def get_assignments(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    course_ids = _enrolled_course_ids(db, user.id)
+    if not course_ids:
+        return {"items": []}
+
+    assignments = db.scalars(
+        select(Assignment).where(Assignment.course_id.in_(course_ids)).order_by(Assignment.due_date)
+    ).all()
+    courses = {
+        c.id: c
+        for c in db.scalars(select(Course).where(Course.id.in_(course_ids))).all()
+    }
+    submissions = {
+        s.assignment_id: s
+        for s in db.scalars(
+            select(Submission).where(Submission.student_id == user.id)
+        ).all()
+    }
+
+    items = []
+    for a in assignments:
+        sub = submissions.get(a.id)
+        course = courses.get(a.course_id)
+        items.append(
+            {
+                "id": a.id,
+                "course_id": a.course_id,
+                "course_code": course.code if course else "",
+                "course_title": course.title if course else "",
+                "title": a.title,
+                "description": a.description,
+                "due_date": _iso(a.due_date),
+                "max_grade": a.max_grade,
+                "submitted": sub is not None,
+                "doctor_final_grade": sub.doctor_final_grade if sub else None,
+            }
+        )
+    return {"items": items}
+
+
+@router.get("/assignments/{assignment_id}")
+def get_assignment_detail(
+    assignment_id: str,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    assignment = db.get(Assignment, assignment_id)
+    if assignment is None:
+        raise api_error(404, "Assignment not found.")
+    _require_enrolled(db, user.id, assignment.course_id)
+
+    course = db.get(Course, assignment.course_id)
+    sub = db.scalar(
+        select(Submission).where(
+            Submission.assignment_id == assignment_id,
+            Submission.student_id == user.id,
+        )
+    )
+
+    return {
+        "id": assignment.id,
+        "course_id": assignment.course_id,
+        "course_code": course.code if course else "",
+        "course_title": course.title if course else "",
+        "title": assignment.title,
+        "description": assignment.description,
+        "due_date": _iso(assignment.due_date),
+        "max_grade": assignment.max_grade,
+        "submission": (
+            {
+                "id": sub.id,
+                "content": sub.content,
+                "submitted_at": _iso(sub.submitted_at),
+                "is_late": sub.is_late,
+                "ai_feedback": sub.ai_feedback,
+                "doctor_final_grade": sub.doctor_final_grade,
+                "doctor_feedback": sub.doctor_feedback,
+                "graded_at": _iso(sub.graded_at),
+            }
+            if sub
+            else None
+        ),
+    }
+
+
+@router.post("/assignments/{assignment_id}/submit", status_code=201)
+def submit_assignment(
+    assignment_id: str,
+    payload: SubmitAssignmentRequest,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    assignment = db.get(Assignment, assignment_id)
+    if assignment is None:
+        raise api_error(404, "Assignment not found.")
+    _require_enrolled(db, user.id, assignment.course_id)
+
+    existing = db.scalar(
+        select(Submission).where(
+            Submission.assignment_id == assignment_id,
+            Submission.student_id == user.id,
+        )
+    )
+    if existing is not None:
+        raise api_error(409, "Assignment already submitted.")
+
+    current_time = _utc_naive()
+    is_late = current_time > assignment.due_date
+    ai_feedback = "Submission received. Structure and clarity look solid; review edge cases."
+    sub = Submission(
+        id=f"sub-{uuid.uuid4().hex[:12]}",
+        assignment_id=assignment_id,
+        student_id=user.id,
+        content=payload.content.strip(),
+        submitted_at=current_time,
+        is_late=is_late,
+        ai_score_out_of_10=Decimal("8.0"),
+        ai_feedback=ai_feedback,
+        ai_confidence=Decimal("0.85"),
+    )
+    db.add(sub)
+
+    if not is_late:
+        setting = _get_settings(db)
+        if setting.points_submission_on_time > 0:
+            db.add(
+                PointsLedger(
+                    id=f"pts-{uuid.uuid4().hex[:12]}",
+                    student_id=user.id,
+                    month=current_time.strftime("%Y-%m"),
+                    source="submission",
+                    points=setting.points_submission_on_time,
+                    reference_id=sub.id,
+                    description=f"On-time submission: {assignment.title}",
+                    created_at=current_time,
+                )
+            )
+
+    db.commit()
+    return {
+        "id": sub.id,
+        "assignment_id": sub.assignment_id,
+        "submitted_at": _iso(sub.submitted_at),
+        "is_late": sub.is_late,
+        "ai_feedback": sub.ai_feedback,
+    }
+
+
+@router.get("/quizzes")
+def get_quizzes(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    course_ids = _enrolled_course_ids(db, user.id)
+    if not course_ids:
+        return {"items": []}
+
+    quizzes = db.scalars(select(Quiz).where(Quiz.course_id.in_(course_ids))).all()
+    attempts = {
+        a.quiz_id: a
+        for a in db.scalars(select(QuizAttempt).where(QuizAttempt.student_id == user.id)).all()
+    }
+    items = []
+    for q in quizzes:
+        att = attempts.get(q.id)
+        items.append(
+            {
+                "id": q.id,
+                "course_id": q.course_id,
+                "title": q.title,
+                "duration_minutes": q.duration_minutes,
+                "available_from": _iso(q.available_from),
+                "available_to": _iso(q.available_to),
+                "attempted": att is not None,
+                "score": att.score if att else None,
+                "total": att.total if att else len(q.questions_json or []),
+            }
+        )
+    return {"items": items}
+
+
+@router.get("/quizzes/{quiz_id}")
+def get_quiz_detail(
+    quiz_id: str,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    quiz = db.get(Quiz, quiz_id)
+    if quiz is None:
+        raise api_error(404, "Quiz not found.")
+    _require_enrolled(db, user.id, quiz.course_id)
+
+    attempt = db.scalar(
+        select(QuizAttempt).where(
+            QuizAttempt.quiz_id == quiz_id,
+            QuizAttempt.student_id == user.id,
+        )
+    )
+    sanitized_questions = [
+        {k: v for k, v in q.items() if k != "correct_index"}
+        for q in (quiz.questions_json or [])
+    ]
+    return {
+        "id": quiz.id,
+        "course_id": quiz.course_id,
+        "title": quiz.title,
+        "duration_minutes": quiz.duration_minutes,
+        "available_from": _iso(quiz.available_from),
+        "available_to": _iso(quiz.available_to),
+        "questions": sanitized_questions,
+        "attempt": (
+            {
+                "id": attempt.id,
+                "score": attempt.score,
+                "total": attempt.total,
+                "submitted_at": _iso(attempt.submitted_at),
+            }
+            if attempt
+            else None
+        ),
+    }
+
+
+@router.post("/quizzes/{quiz_id}/attempt", status_code=201)
+def attempt_quiz(
+    quiz_id: str,
+    payload: AttemptQuizRequest,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    quiz = db.get(Quiz, quiz_id)
+    if quiz is None:
+        raise api_error(404, "Quiz not found.")
+    _require_enrolled(db, user.id, quiz.course_id)
+
+    existing = db.scalar(
+        select(QuizAttempt).where(
+            QuizAttempt.quiz_id == quiz_id,
+            QuizAttempt.student_id == user.id,
+        )
+    )
+    if existing is not None:
+        raise api_error(409, "Quiz already attempted.")
+
+    questions = quiz.questions_json or []
+    score = 0
+    for q in questions:
+        qid = str(q.get("id", ""))
+        if payload.answers.get(qid) == q.get("correct_index"):
+            score += 1
+
+    current_time = _utc_naive()
+    attempt = QuizAttempt(
+        id=f"qat-{uuid.uuid4().hex[:12]}",
+        quiz_id=quiz_id,
+        student_id=user.id,
+        answers_json=payload.answers,
+        score=score,
+        total=len(questions),
+        submitted_at=current_time,
+    )
+    db.add(attempt)
+
+    setting = _get_settings(db)
+    if setting.points_quiz_completion > 0:
+        db.add(
+            PointsLedger(
+                id=f"pts-{uuid.uuid4().hex[:12]}",
+                student_id=user.id,
+                month=current_time.strftime("%Y-%m"),
+                source="quiz",
+                points=setting.points_quiz_completion,
+                reference_id=attempt.id,
+                description=f"Completed quiz: {quiz.title}",
+                created_at=current_time,
+            )
+        )
+
+    db.commit()
+    return {
+        "id": attempt.id,
+        "quiz_id": attempt.quiz_id,
+        "score": attempt.score,
+        "total": attempt.total,
+        "submitted_at": _iso(attempt.submitted_at),
+    }
+
+
+@router.get("/attendance")
+def get_attendance(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    course_ids = _enrolled_course_ids(db, user.id)
+    if not course_ids:
+        return {"courses": [], "threshold": _get_settings(db).absence_warning_threshold}
+
+    courses = db.scalars(select(Course).where(Course.id.in_(course_ids))).all()
+    threshold = _get_settings(db).absence_warning_threshold
+    result = []
+    for c in courses:
+        rows = db.execute(
+            select(AttendanceRecord, AttendanceSession)
+            .join(AttendanceSession, AttendanceRecord.session_id == AttendanceSession.id)
+            .where(
+                AttendanceRecord.student_id == user.id,
+                AttendanceSession.course_id == c.id,
+            )
+            .order_by(AttendanceSession.date.desc())
+        ).all()
+        present = sum(1 for rec, _ in rows if rec.status == "present")
+        absent = sum(1 for rec, _ in rows if rec.status == "absent")
+        excused = sum(1 for rec, _ in rows if rec.status == "excused")
+        total = len(rows)
+        result.append(
+            {
+                "course_id": c.id,
+                "course_code": c.code,
+                "course_title": c.title,
+                "present": present,
+                "absent": absent,
+                "excused": excused,
+                "total_sessions": total,
+                "rate": round((present / total) * 100) if total else 100,
+                "at_risk": absent >= threshold,
+                "records": [
+                    {"date": _iso(sess.date), "status": rec.status, "method": sess.method}
+                    for rec, sess in rows
+                ],
+            }
+        )
+    return {"courses": result, "threshold": threshold}
+
+
+@router.get("/todos")
+def get_todos(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    todos = db.scalars(
+        select(Todo).where(Todo.student_id == user.id).order_by(Todo.created_at.desc())
+    ).all()
+    return {
+        "items": [
+            {
+                "id": t.id,
+                "title": t.title,
+                "course_code": t.course_code,
+                "due_date": _iso(t.due_date),
+                "priority": t.priority,
+                "completed": t.completed,
+                "created_at": _iso(t.created_at),
+            }
+            for t in todos
+        ]
+    }
+
+
+@router.post("/todos", status_code=201)
+def create_todo(
+    payload: CreateTodoRequest,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    if payload.priority not in {"high", "medium", "low"}:
+        raise api_error(422, "Validation failed", {"priority": "Must be high, medium, or low."})
+    current_time = _utc_naive()
+    todo = Todo(
+        id=f"todo-{uuid.uuid4().hex[:12]}",
+        student_id=user.id,
+        title=payload.title.strip(),
+        course_code=payload.course_code,
+        due_date=payload.due_date,
+        priority=payload.priority,
+        completed=False,
+        created_at=current_time,
+    )
+    db.add(todo)
+    db.commit()
+    return {
+        "id": todo.id,
+        "title": todo.title,
+        "course_code": todo.course_code,
+        "due_date": _iso(todo.due_date),
+        "priority": todo.priority,
+        "completed": todo.completed,
+        "created_at": _iso(todo.created_at),
+    }
+
+
+@router.patch("/todos/{todo_id}")
+def update_todo(
+    todo_id: str,
+    payload: UpdateTodoRequest,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    todo = db.get(Todo, todo_id)
+    if todo is None:
+        raise api_error(404, "Todo not found.")
+    if todo.student_id != user.id:
+        raise api_error(403, "Forbidden: cannot modify another student's todo.")
+
+    if payload.title is not None:
+        todo.title = payload.title.strip()
+    if payload.course_code is not None:
+        todo.course_code = payload.course_code
+    if payload.due_date is not None:
+        todo.due_date = payload.due_date
+    if payload.priority is not None:
+        if payload.priority not in {"high", "medium", "low"}:
+            raise api_error(422, "Validation failed", {"priority": "Must be high, medium, or low."})
+        todo.priority = payload.priority
+    if payload.completed is not None:
+        todo.completed = payload.completed
+
+    db.commit()
+    return {
+        "id": todo.id,
+        "title": todo.title,
+        "course_code": todo.course_code,
+        "due_date": _iso(todo.due_date),
+        "priority": todo.priority,
+        "completed": todo.completed,
+        "created_at": _iso(todo.created_at),
+    }
+
+
+@router.delete("/todos/{todo_id}")
+def delete_todo(
+    todo_id: str,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    todo = db.get(Todo, todo_id)
+    if todo is None:
+        raise api_error(404, "Todo not found.")
+    if todo.student_id != user.id:
+        raise api_error(403, "Forbidden: cannot delete another student's todo.")
+    db.delete(todo)
+    db.commit()
+    return {"message": "Todo deleted."}
+
+
+@router.get("/points")
+def get_points(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    month_key = _utc_naive().strftime("%Y-%m")
+    entries = db.scalars(
+        select(PointsLedger)
+        .where(PointsLedger.student_id == user.id, PointsLedger.month == month_key)
+        .order_by(PointsLedger.created_at.desc())
+    ).all()
+    total = sum(e.points for e in entries)
+    return {
+        "month": month_key,
+        "total_points": total,
+        "entries": [
+            {
+                "id": e.id,
+                "source": e.source,
+                "points": e.points,
+                "description": e.description,
+                "created_at": _iso(e.created_at),
+            }
+            for e in entries
+        ],
+    }
+
+
+@router.get("/roadmaps")
+def get_roadmaps(
+    user: User = Depends(require_role("student")),
+) -> dict:
+    return {"items": []}
+
+
+@router.get("/inbox/unread-count")
+def get_unread_count(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    count = (
+        db.scalar(
+            select(func.count(Message.id)).where(
+                Message.recipient_id == user.id,
+                Message.is_read.is_(False),
+            )
+        )
+        or 0
+    )
+    return {"unread_count": int(count)}
+
+
+@router.get("/inbox")
+def get_inbox(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    messages = db.scalars(
+        select(Message)
+        .where(Message.recipient_id == user.id)
+        .order_by(Message.created_at.desc())
+    ).all()
+    return {
+        "items": [
+            {
+                "id": m.id,
+                "sender_name": m.sender_name,
+                "sender_type": m.sender_type,
+                "course_id": m.course_id,
+                "type": m.type,
+                "subject": m.subject,
+                "body": m.body,
+                "is_read": m.is_read,
+                "created_at": _iso(m.created_at),
+            }
+            for m in messages
+        ]
+    }
+
+
+@router.patch("/inbox/{message_id}/read")
+def mark_message_read(
+    message_id: str,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    msg = db.get(Message, message_id)
+    if msg is None:
+        raise api_error(404, "Message not found.")
+    if msg.recipient_id != user.id:
+        raise api_error(403, "Forbidden: cannot read another student's message.")
+    msg.is_read = True
+    db.commit()
+    return {"id": msg.id, "is_read": True}
+
+
+@router.get("/profile")
+def get_profile(
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    dept = db.get(Department, user.department_id) if user.department_id else None
+    return {
+        "id": user.id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "role": user.role,
+        "university_id": user.university_id,
+        "academic_level": user.academic_level,
+        "department": dept.name if dept else None,
+    }
+
+
+@router.post("/ratings", status_code=201)
+def create_rating(
+    payload: CreateRatingRequest,
+    user: User = Depends(require_role("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    if payload.target_type not in {"lecture", "doctor"}:
+        raise api_error(422, "Validation failed", {"target_type": "Must be lecture or doctor."})
+    if payload.score < 1 or payload.score > 5:
+        raise api_error(422, "Validation failed", {"score": "Must be between 1 and 5."})
+
+    cooldown_days = _get_settings(db).rating_cooldown_days
+    cutoff = _utc_naive() - timedelta(days=cooldown_days)
+    recent = db.scalar(
+        select(Rating).where(
+            Rating.student_id == user.id,
+            Rating.target_type == payload.target_type,
+            Rating.target_id == payload.target_id,
+            Rating.created_at >= cutoff,
+        )
+    )
+    if recent is not None:
+        raise api_error(429, f"You can rate this {payload.target_type} again after {cooldown_days} days.")
+
+    rating = Rating(
+        id=f"rat-{uuid.uuid4().hex[:12]}",
+        student_id=user.id,
+        target_type=payload.target_type,
+        target_id=payload.target_id,
+        course_id=payload.course_id,
+        score=payload.score,
+        comment=payload.comment,
+        created_at=_utc_naive(),
+    )
+    db.add(rating)
+    db.commit()
+    return {"id": rating.id, "score": rating.score, "created_at": _iso(rating.created_at)}
