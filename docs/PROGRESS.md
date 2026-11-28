@@ -58,7 +58,16 @@ Mock logic stages 0–4 and all Student/Doctor UI stages A–E are implemented. 
 | Dean | Settings | shell | `super-admin/settings.html`, `js/dean/settings.js`; layout wired; content empty. |
 | Dean | Profile | shell + API | `super-admin/profile.html`, `js/dean/profile.js`; calls `GET /dean/profile` and renders `createProfileCard`. |
 
-## Project Cleanup & Reorganization (2026-11-24)
+## Backend Stage B1 – MySQL 8 Migration (2026-11-28)
+
+- **Driver & config:** Switched `backend/requirements.txt` to `PyMySQL==1.1.1` + `cryptography==44.0.2`, removed SQLite defaults/options (`check_same_thread`), updated `backend/.env.example`, `backend/app/core/settings.py` (loads `.env` if present, requires env vars, enforces 32-byte `JWT_SECRET` outside `test`), and `backend/app/db/session.py`.
+- **Models & Alembic:** Defined all 18 entities in `backend/app/models/models.py` for MySQL 8 (`InnoDB`, `utf8mb4_unicode_ci`, `DATETIME(6)`, `JSON`, explicit `VARCHAR` lengths, `ON DELETE` foreign keys, unique constraints, and indexes). Updated `backend/migrations/env.py` and `backend/migrations/versions/0001_initial.py`.
+- **Seed & `/dev/reset`:** Exported all mock seed records to `backend/app/scripts/seed_data.json` and implemented idempotent `backend/app/scripts/seed.py` (`backend/scripts/seed.py` CLI entrypoint) plus transactional `reset_seed()`.
+- **Tests:** Added `backend/pytest.ini`, `backend/tests/conftest.py`, and 10 MySQL integration tests in `backend/tests/test_auth.py`.
+- **Verification status:**
+  - `python -m compileall backend/app` — verified (syntax clean).
+  - `node dev/node-test-runner.mjs`, `node dev/check-contract.mjs`, `node dev/check-assets.mjs` — verified (all pass).
+  - Live MySQL 8 migration (`alembic upgrade head`), seed (`python scripts/seed.py`), and `python -m pytest` — **not yet verified** (requires local MySQL 8 server and `backend/.env`).
 
 - **Root directory cleaned:** Moved `login.css` to `css/login.css` and `login.js` to `js/login.js`. Removed redundant root shims `api.js` and `config.js` after verifying all modules import directly from `js/`.
 - **Assets consolidated and optimized in `images/`:**
